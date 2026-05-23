@@ -6,22 +6,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Medical Center Blood Bank Dashboard</title>
     <!-- Modern Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <!-- Chart.js for visualization -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
             /* Modern Color Palette */
-            --bg-primary: #0a0f1a;
-            --bg-secondary: #111827;
-            --bg-tertiary: #1f2937;
-            --bg-glass: rgba(17, 24, 39, 0.7);
-            --bg-glass-light: rgba(255, 255, 255, 0.03);
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --bg-card: #161b22;
+            --bg-surface: #0a0c10;
             
             /* Text Colors */
             --text-primary: #ffffff;
-            --text-secondary: #e5e7eb;
-            --text-muted: #9ca3af;
+            --text-secondary: #f0f1f3;
+            --text-muted: #adb5bd;
             --text-accent: #f9fafb;
             
             /* Accent Colors */
@@ -65,10 +65,11 @@
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            font-family: inherit;
         }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background: var(--bg-primary);
             color: var(--text-primary);
             height: 100vh;
@@ -101,18 +102,8 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: 
-                radial-gradient(ellipse at 20% 0%, rgba(239, 68, 68, 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 100%, rgba(59, 130, 246, 0.12) 0%, transparent 50%),
-                radial-gradient(ellipse at 50% 50%, rgba(16, 185, 129, 0.08) 0%, transparent 60%),
-                var(--bg-primary);
+            background: var(--bg-primary);
             z-index: -1;
-            animation: gradientShift 20s ease-in-out infinite alternate;
-        }
-
-        @keyframes gradientShift {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.8; }
         }
 
         /* Skip Link */
@@ -217,17 +208,16 @@
         }
 
         /* Glass Card Base */
-        .glass-card {
-            background: var(--bg-glass);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+        /* Dashboard Card Base */
+        .dashboard-card {
+            background: var(--bg-card);
             border: 1px solid var(--border-light);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-lg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
             transition: transform var(--transition-normal), box-shadow var(--transition-normal);
         }
 
-        .glass-card:hover {
+        .dashboard-card:hover {
             box-shadow: var(--shadow-glow);
         }
 
@@ -245,16 +235,35 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
-            overflow-y: auto;
+            overflow-y: auto; /* Allow the form itself to scroll */
             overflow-x: hidden;
-            padding-bottom: 1rem;
-            scrollbar-width: none; /* Firefox */
-            -ms-overflow-style: none;  /* Internet Explorer 10+ */
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-light) transparent;
         }
-        
+
         #simulation-form::-webkit-scrollbar { 
-            display: none;  /* Safari and Chrome */
+            width: 4px;
+        }
+        #simulation-form::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 2px;
+        }
+
+        .form-scroll-area {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding-bottom: 1rem;
+        }
+
+        .form-actions {
+            padding: 1rem 0;
+            border-top: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            z-index: 20;
+            position: sticky;
+            bottom: 0;
+            margin-top: auto; /* Keeps it at bottom if content is short, but let's see */
         }
 
         .panel-header {
@@ -326,7 +335,7 @@
         .input-group {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
+            gap: 0.35rem; /* Tighter gap */
         }
 
         .input-group label {
@@ -345,15 +354,20 @@
         }
 
         .input-help {
-            display: none;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+            line-height: 1.4;
+            opacity: 0.8;
+            padding-left: 0.25rem;
         }
 
         /* Slider Container */
         .slider-container {
-            background: var(--bg-glass-light);
+            background: var(--bg-tertiary);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
-            padding: 0.75rem;
+            padding: 0.5rem 0.75rem; /* Reduced padding */
             transition: border-color var(--transition-fast), background var(--transition-fast);
         }
 
@@ -467,34 +481,96 @@
             margin-top: 0.75rem;
         }
 
-        /* Checkbox */
-        .checkbox-container {
+        /* Policy Toggle Section */
+        .policy-toggle-header {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            justify-content: space-between;
             padding: 1rem;
-            background: var(--bg-glass-light);
+            background: var(--bg-tertiary);
             border: 1px solid var(--border-subtle);
             border-radius: var(--radius-md);
-            cursor: pointer;
-            transition: all var(--transition-fast);
-        }
-
-        .checkbox-container:hover {
-            border-color: var(--accent-primary);
-            background: rgba(239, 68, 68, 0.05);
-        }
-
-        .checkbox-container input[type="checkbox"] {
-            width: 22px;
-            height: 22px;
-            accent-color: var(--accent-primary);
+            margin-bottom: 0.5rem;
+            transition: all var(--transition-normal);
             cursor: pointer;
         }
 
-        .checkbox-container span {
-            font-weight: 600;
-            color: var(--text-primary);
+        .policy-toggle-header:hover {
+            border-color: var(--accent-secondary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .policy-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--accent-secondary);
+            border-radius: var(--radius-sm);
+            flex-shrink: 0;
+        }
+
+        .policy-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
+        /* Premium Switch */
+        .premium-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .premium-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .switch-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-surface);
+            transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 24px;
+            border: 1px solid var(--border-light);
+        }
+
+        .switch-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            transition: .3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .premium-switch input:checked + .switch-slider {
+            background-color: var(--accent-secondary);
+            border-color: var(--accent-secondary);
+        }
+
+        .premium-switch input:checked + .switch-slider:before {
+            transform: translateX(20px);
+        }
+
+        .premium-switch input:focus-visible + .switch-slider {
+            outline: 2px solid var(--accent-secondary);
+            outline-offset: 4px;
         }
 
         /* Submit Button */
@@ -502,7 +578,6 @@
             position: relative;
             width: 100%;
             padding: 1.1rem 1.5rem;
-            margin-top: 1rem;
             background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary-hover) 100%);
             color: white;
             border: none;
@@ -573,22 +648,77 @@
             flex-shrink: 0;
         }
 
-        .status-message.info {
-            background: var(--status-info-bg);
-            color: var(--accent-secondary);
-            border: 1px solid rgba(59, 130, 246, 0.3);
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            pointer-events: none;
         }
 
-        .status-message.success {
-            background: var(--status-success-bg);
-            color: var(--accent-success);
-            border: 1px solid rgba(16, 185, 129, 0.3);
+        .toast {
+            min-width: 300px;
+            max-width: 450px;
+            padding: 1rem 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: toastSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: all;
+            position: relative;
+            overflow: hidden;
         }
 
-        .status-message.error {
-            background: var(--status-error-bg);
-            color: var(--accent-primary);
-            border: 1px solid rgba(239, 68, 68, 0.3);
+        .toast::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--accent-secondary);
+        }
+
+        .toast.success::before { background: var(--accent-success); }
+        .toast.error::before { background: var(--accent-primary); }
+        .toast.info::before { background: var(--accent-secondary); }
+
+        .toast-content {
+            flex: 1;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.25rem;
+            display: flex;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .toast-close:hover { opacity: 1; }
+
+        @keyframes toastSlideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes toastSlideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
         }
 
         /* Results Area */
@@ -610,13 +740,21 @@
         }
 
         .kpi-card {
-            padding: 1rem 1.25rem;
+            padding: 1.25rem;
             display: flex;
             align-items: center;
             text-align: left;
             gap: 1rem;
             position: relative;
             overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            transition: all var(--transition-normal);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            border-color: currentColor;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 0 15px currentColor;
         }
 
         .kpi-content {
@@ -687,9 +825,10 @@
         }
 
         .kpi-subtext {
-            font-size: 0.7rem;
+            font-size: 0.8rem;
             color: var(--text-muted);
             font-weight: 500;
+            line-height: 1.4;
         }
 
         /* Chart Container */
@@ -738,7 +877,7 @@
             font-size: 0.8rem;
             margin-bottom: 1rem;
             padding: 0.75rem;
-            background: var(--bg-glass-light);
+            background: var(--bg-tertiary);
             border-radius: var(--radius-sm);
             border-left: 3px solid var(--accent-secondary);
         }
@@ -755,14 +894,13 @@
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(10, 15, 26, 0.85);
+            background: var(--bg-surface);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             gap: 1rem;
-            border-radius: var(--radius-xl);
-            backdrop-filter: blur(8px);
+            border-radius: var(--radius-lg);
             opacity: 0;
             pointer-events: none;
             transition: opacity var(--transition-normal);
@@ -832,10 +970,45 @@
             50% { opacity: 0.5; }
         }
 
+        .secondary-btn {
+            margin-left: auto;
+            width: auto;
+            padding: 0.6rem 1.25rem;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border: 1px solid var(--border-light);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .secondary-btn:hover {
+            background: var(--accent-secondary);
+            border-color: var(--accent-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--accent-secondary-glow);
+        }
+
+        .secondary-btn:active {
+            transform: translateY(0);
+        }
+
+        .secondary-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+        }
+
         /* Focus Styles */
         *:focus-visible {
-            outline: 3px solid var(--accent-secondary-glow);
-            outline-offset: 2px;
+            outline: 2px solid var(--accent-secondary);
+            outline-offset: 4px;
+            box-shadow: 0 0 0 4px var(--accent-secondary-glow);
         }
 
         /* Responsive Design */
@@ -914,23 +1087,24 @@
 
 <body>
     <div class="background-gradient"></div>
+    <div id="toast-container" class="toast-container"></div>
     
     <a class="skip-link" href="#main-dashboard">Skip to dashboard controls</a>
 
     <div class="main-wrapper">
         <main class="dashboard-container" id="main-dashboard">
             <!-- CONTROL PANEL -->
-            <section class="control-panel glass-card" aria-labelledby="parameters-title">
-                <header class="header" style="text-align: left; margin-bottom: 1.5rem; padding: 0;">
-                    <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.25rem;">
-                        <div class="header-icon" style="width: 32px; height: 32px; margin: 0; box-shadow: none; border-radius: var(--radius-sm)">
-                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <section class="control-panel dashboard-card" aria-labelledby="parameters-title">
+                <header class="header" style="text-align: left; margin-bottom: 1rem; padding: 0;">
+                    <div style="display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.15rem;">
+                        <div class="header-icon" style="width: 28px; height: 28px; margin: 0; box-shadow: none; border-radius: var(--radius-sm)">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width: 18px; height: 18px;">
                                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
                             </svg>
                         </div>
-                        <h1 style="font-size: 1.25rem; margin: 0; text-align: left;">Medical Center Bank</h1>
+                        <h1 style="font-size: 1.1rem; margin: 0; text-align: left;">Medical Center Bank</h1>
                     </div>
-                    <p style="font-size: 0.8rem; margin: 0;">Monte Carlo Analysis for Inventory Optimization</p>
+                    <p style="font-size: 0.75rem; margin: 0;">Simulation & Optimization</p>
                 </header>
 
                 <div class="panel-header">
@@ -943,132 +1117,147 @@
                 </div>
 
                 <form id="simulation-form" novalidate>
-                    <div class="input-group">
-                        <label for="avg-donations">
-                            <svg class="label-icon" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-                            </svg>
-                            Average Daily Donations
-                        </label>
-                        <div class="slider-container">
-                            <div class="slider-row">
-                                <input type="range" id="avg-donations" min="1" max="50" value="10" aria-describedby="help-donations">
-                                <label for="val-donations" class="sr-only">Average daily donations value</label>
-                                <input type="number" class="value-display" id="val-donations" value="10" min="1" max="50" step="1" inputmode="numeric">
+                    <div class="form-scroll-area">
+                        <div class="input-group">
+                            <label for="avg-donations">
+                                <svg class="label-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                </svg>
+                                Average Daily Donations
+                            </label>
+                            <div class="slider-container">
+                                <div class="slider-row">
+                                    <input type="range" id="avg-donations" min="1" max="50" value="10" aria-describedby="help-donations">
+                                    <label for="val-donations" class="sr-only">Average daily donations value</label>
+                                    <input type="number" class="value-display" id="val-donations" value="10" min="1" max="50" step="1" inputmode="numeric">
+                                </div>
                             </div>
+                            <p class="input-help" id="help-donations">Estimated units donated each day</p>
                         </div>
-                        <p class="input-help" id="help-donations">Estimated units donated each day</p>
-                    </div>
 
-                    <div class="input-group">
-                        <label for="avg-sched">
-                            <svg class="label-icon" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/>
-                            </svg>
-                            Avg. Scheduled Operations
-                        </label>
-                        <div class="slider-container">
-                            <div class="slider-row">
-                                <input type="range" id="avg-sched" min="1" max="40" value="7" aria-describedby="help-sched">
-                                <label for="val-sched" class="sr-only">Scheduled operations demand value</label>
-                                <input type="number" class="value-display" id="val-sched" value="7" min="1" max="40" step="1" inputmode="numeric">
+                        <div class="input-group">
+                            <label for="avg-sched">
+                                <svg class="label-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM9 10H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm-8 4H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z"/>
+                                </svg>
+                                Avg. Scheduled Operations
+                            </label>
+                            <div class="slider-container">
+                                <div class="slider-row">
+                                    <input type="range" id="avg-sched" min="1" max="40" value="7" aria-describedby="help-sched">
+                                    <label for="val-sched" class="sr-only">Scheduled operations demand value</label>
+                                    <input type="number" class="value-display" id="val-sched" value="7" min="1" max="40" step="1" inputmode="numeric">
+                                </div>
                             </div>
+                            <p class="input-help" id="help-sched">Average planned transfusions requested each day</p>
                         </div>
-                        <p class="input-help" id="help-sched">Average planned transfusions requested each day</p>
-                    </div>
 
-                    <div class="input-group">
-                        <label for="avg-emer">
-                            <svg class="label-icon" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M12 2L1 21h22L12 2zm0 3.99L19.53 19H4.47L12 5.99zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/>
-                            </svg>
-                            Avg. Emergency Trauma
-                        </label>
-                        <div class="slider-container">
-                            <div class="slider-row">
-                                <input type="range" id="avg-emer" min="0" max="20" value="3" aria-describedby="help-emer">
-                                <label for="val-emer" class="sr-only">Emergency trauma demand value</label>
-                                <input type="number" class="value-display" id="val-emer" value="3" min="0" max="20" step="1" inputmode="numeric">
+                        <div class="input-group">
+                            <label for="avg-emer">
+                                <svg class="label-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2L1 21h22L12 2zm0 3.99L19.53 19H4.47L12 5.99zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/>
+                                </svg>
+                                Avg. Emergency Trauma
+                            </label>
+                            <div class="slider-container">
+                                <div class="slider-row">
+                                    <input type="range" id="avg-emer" min="0" max="20" value="3" aria-describedby="help-emer">
+                                    <label for="val-emer" class="sr-only">Emergency trauma demand value</label>
+                                    <input type="number" class="value-display" id="val-emer" value="3" min="0" max="20" step="1" inputmode="numeric">
+                                </div>
                             </div>
+                            <p class="input-help" id="help-emer">Urgent transfusion requests from emergencies</p>
                         </div>
-                        <p class="input-help" id="help-emer">Urgent transfusion requests from emergencies</p>
-                    </div>
 
-                    <div class="input-group">
-                        <label for="max-life">
-                            <svg class="label-icon" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
-                            </svg>
-                            Maximum Shelf Life
-                        </label>
-                        <div class="slider-container">
-                            <div class="slider-row">
-                                <input type="range" id="max-life" min="15" max="60" value="35" aria-describedby="help-life">
-                                <label for="val-life" class="sr-only">Maximum shelf life in days value</label>
-                                <input type="number" class="value-display" id="val-life" value="35" min="15" max="60" step="1" inputmode="numeric">
+                        <div class="input-group">
+                            <label for="max-life">
+                                <svg class="label-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
+                                </svg>
+                                Maximum Shelf Life
+                            </label>
+                            <div class="slider-container">
+                                <div class="slider-row">
+                                    <input type="range" id="max-life" min="15" max="60" value="35" aria-describedby="help-life">
+                                    <label for="val-life" class="sr-only">Maximum shelf life in days value</label>
+                                    <input type="number" class="value-display" id="val-life" value="35" min="15" max="60" step="1" inputmode="numeric">
+                                </div>
                             </div>
+                            <p class="input-help" id="help-life">Shelf life before an unused blood unit expires</p>
                         </div>
-                        <p class="input-help" id="help-life">Shelf life before an unused blood unit expires</p>
-                    </div>
 
-                    <div class="policy-group">
-                        <label class="checkbox-container" for="use-policy">
-                            <input type="checkbox" id="use-policy" aria-controls="policy-inputs" aria-expanded="false">
-                            <span>Enable Inventory Policy</span>
-                        </label>
-
-                        <div id="policy-inputs" role="group" aria-label="Inventory policy settings" aria-hidden="true">
-                            <div class="input-group">
-                                <label for="input-rop">
-                                    <svg class="label-icon" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-                                    </svg>
-                                    Reorder Point (ROP)
-                                </label>
-                                <div class="slider-container">
-                                    <div class="slider-row">
-                                        <input type="range" id="input-rop" min="5" max="100" value="15" aria-describedby="help-rop">
-                                        <label for="val-rop" class="sr-only">Reorder point value</label>
-                                        <input type="number" class="value-display" id="val-rop" value="15" min="5" max="100" step="1" inputmode="numeric">
+                        <div class="policy-group">
+                            <div class="policy-toggle-header" onclick="document.getElementById('use-policy').click()">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <div class="policy-icon">
+                                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 style="font-size: 0.9rem; font-weight: 700; margin: 0;">Inventory Policy</h3>
+                                        <p style="font-size: 0.75rem; color: var(--text-muted); margin: 0;">Enable automated replenishment</p>
                                     </div>
                                 </div>
-                                <p class="input-help" id="help-rop">Trigger replenishment when stock reaches this level</p>
+                                <label class="premium-switch" onclick="event.stopPropagation()">
+                                    <input type="checkbox" id="use-policy" aria-controls="policy-inputs" aria-expanded="false">
+                                    <span class="switch-slider"></span>
+                                </label>
                             </div>
 
-                            <div class="input-group">
-                                <label for="input-oq">
-                                    <svg class="label-icon" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
-                                    </svg>
-                                    Order Quantity
-                                </label>
-                                <div class="slider-container">
-                                    <div class="slider-row">
-                                        <input type="range" id="input-oq" min="1" max="50" value="10" aria-describedby="help-oq">
-                                        <label for="val-oq" class="sr-only">Order quantity value</label>
-                                        <input type="number" class="value-display" id="val-oq" value="10" min="1" max="50" step="1" inputmode="numeric">
+                            <div id="policy-inputs" role="group" aria-label="Inventory policy settings" aria-hidden="true">
+                                <div class="input-group">
+                                    <label for="input-rop">
+                                        <svg class="label-icon" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                                        </svg>
+                                        Reorder Point (ROP)
+                                    </label>
+                                    <div class="slider-container">
+                                        <div class="slider-row">
+                                            <input type="range" id="input-rop" min="5" max="100" value="15" aria-describedby="help-rop">
+                                            <label for="val-rop" class="sr-only">Reorder point value</label>
+                                            <input type="number" class="value-display" id="val-rop" value="15" min="5" max="100" step="1" inputmode="numeric">
+                                        </div>
                                     </div>
+                                    <p class="input-help" id="help-rop">Trigger replenishment when stock reaches this level</p>
                                 </div>
-                                <p class="input-help" id="help-oq">Units ordered each time reorder point is reached</p>
+
+                                <div class="input-group">
+                                    <label for="input-oq">
+                                        <svg class="label-icon" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M19 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>
+                                        </svg>
+                                        Order Quantity
+                                    </label>
+                                    <div class="slider-container">
+                                        <div class="slider-row">
+                                            <input type="range" id="input-oq" min="1" max="50" value="10" aria-describedby="help-oq">
+                                            <label for="val-oq" class="sr-only">Order quantity value</label>
+                                            <input type="number" class="value-display" id="val-oq" value="10" min="1" max="50" step="1" inputmode="numeric">
+                                        </div>
+                                    </div>
+                                    <p class="input-help" id="help-oq">Units ordered each time reorder point is reached</p>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <button id="run-simulation-btn" class="submit-btn" type="submit">
-                        Run Simulation (1 Year)
-                    </button>
-                    <p id="form-status" class="status-message info" role="status" aria-live="polite">
-                        Ready. Configure values and run the simulation.
-                    </p>
+                    <div class="form-actions">
+                        <button id="run-simulation-btn" class="submit-btn" type="submit">
+                            Run Simulation (1 Year)
+                        </button>
+                    </div>
                 </form>
             </section>
 
             <!-- RESULTS AREA -->
             <section class="results-area" aria-label="Simulation results">
                 <div class="kpi-grid">
-                    <div class="kpi-card glass-card kpi-card-shortage">
+                    <div class="kpi-card dashboard-card kpi-card-shortage">
                         <div class="kpi-icon">
                             <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <title>Shortage Icon</title>
                                 <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
                             </svg>
                         </div>
@@ -1079,9 +1268,10 @@
                         </div>
                     </div>
 
-                    <div class="kpi-card glass-card kpi-card-spoilage">
+                    <div class="kpi-card dashboard-card kpi-card-spoilage">
                         <div class="kpi-icon">
                             <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <title>Spoilage Icon</title>
                                 <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/>
                             </svg>
                         </div>
@@ -1092,9 +1282,10 @@
                         </div>
                     </div>
 
-                    <div class="kpi-card glass-card kpi-card-service">
+                    <div class="kpi-card dashboard-card kpi-card-service">
                         <div class="kpi-icon">
                             <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <title>Success Icon</title>
                                 <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
                             </svg>
                         </div>
@@ -1106,7 +1297,7 @@
                     </div>
                 </div>
 
-                <div class="chart-container glass-card">
+                <div class="chart-container dashboard-card">
                     <div class="loading-overlay" id="loading" role="status" aria-live="polite" aria-label="Simulation in progress" aria-hidden="true">
                         <div class="spinner" aria-hidden="true"></div>
                         <span class="loading-text">Running simulation...</span>
@@ -1121,15 +1312,15 @@
                             </div>
                             <h3>Annual Trade-off Analysis</h3>
                         </div>
-                        <button id="export-csv-btn" aria-label="Export Data" title="Export to CSV" style="margin-left: auto; width: auto; padding: 0.5rem 1rem; border-radius: var(--radius-sm); font-size: 0.8rem; background: var(--bg-glass-light); color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; border: 1px solid var(--border-light); cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='var(--accent-secondary)'" onmouseout="this.style.background='var(--bg-glass-light)'">
-                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width: 16px; height: 16px; fill: currentColor;">
+                        <button id="export-csv-btn" class="secondary-btn" aria-label="Export Data" title="Export to CSV">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
                             </svg>
                             Export CSV
                         </button>
                     </div>
                     
-                    <p id="chart-summary" class="chart-caption">Run a simulation to populate the chart and KPI cards.</p>
+                    <p id="chart-summary" class="chart-caption" style="background: var(--bg-tertiary)">Run a simulation to populate the chart and KPI cards.</p>
                     
                     <div class="chart-wrapper">
                         <canvas id="resultsChart" role="img" aria-label="Bar chart showing emergency shortages, scheduled shortages, and total spoilage"></canvas>
@@ -1142,7 +1333,6 @@
     <script>
         const simulationForm = document.getElementById('simulation-form');
         const runButton = document.getElementById('run-simulation-btn');
-        const statusMessage = document.getElementById('form-status');
         const loadingOverlay = document.getElementById('loading');
         const chartSummary = document.getElementById('chart-summary');
         const policyToggle = document.getElementById('use-policy');
@@ -1231,14 +1421,46 @@
         }
 
         policyToggle.addEventListener('change', () => {
-            setPolicyInputsEnabled(policyToggle.checked);
+            const isEnabled = policyToggle.checked;
+            setPolicyInputsEnabled(isEnabled);
+            if (isEnabled) {
+                // Small delay to allow the CSS expansion transition to start
+                setTimeout(() => {
+                    // Scroll the entire form to the bottom to ensure all new fields are visible
+                    simulationForm.scrollTo({
+                        top: simulationForm.scrollHeight,
+                        behavior: 'smooth'
+                    });
+                }, 200);
+            }
         });
         setPolicyInputsEnabled(policyToggle.checked);
 
         function setStatus(message, tone = 'info') {
-            statusMessage.textContent = message;
-            statusMessage.classList.remove('success', 'error', 'info');
-            statusMessage.classList.add(tone);
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${tone}`;
+            
+            let iconPath = 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'; // info/error
+            if (tone === 'success') iconPath = 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z';
+
+            toast.innerHTML = `
+                <div class="policy-icon" style="background: none; width: 20px; height: 20px;">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="${iconPath}"/></svg>
+                </div>
+                <div class="toast-content">${message}</div>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                toast.style.animation = 'toastSlideOut 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards';
+                setTimeout(() => toast.remove(), 400);
+            }, 5000);
         }
 
         const localHostNames = new Set(['127.0.0.1', 'localhost']);
@@ -1284,9 +1506,9 @@
                         text: 'Shortage vs. Spoilage Analysis',
                         color: '#f9fafb',
                         font: { 
-                            size: 15, 
-                            family: 'Inter', 
-                            weight: '700',
+                            size: 16, 
+                            family: "'Outfit', sans-serif", 
+                            weight: '600',
                             lineHeight: 1.4
                         },
                         padding: { bottom: 20 }
@@ -1299,7 +1521,8 @@
                         borderWidth: 1,
                         cornerRadius: 8,
                         padding: 12,
-                        titleFont: { weight: '600' }
+                        titleFont: { family: "'Outfit', sans-serif", weight: '600' },
+                        bodyFont: { family: "'Outfit', sans-serif" }
                     }
                 },
                 scales: {
@@ -1311,7 +1534,7 @@
                         },
                         ticks: { 
                             color: '#9ca3af',
-                            font: { size: 12, weight: '500' },
+                            font: { family: "'Outfit', sans-serif", size: 12, weight: '500' },
                             padding: 8
                         }
                     },
@@ -1319,7 +1542,7 @@
                         grid: { display: false },
                         ticks: { 
                             color: '#e5e7eb', 
-                            font: { size: 12, weight: '600' },
+                            font: { family: "'Outfit', sans-serif", size: 12, weight: '600' },
                             padding: 8
                         }
                     }
@@ -1439,6 +1662,12 @@
             link.click();
             document.body.removeChild(link);
         });
+        // Ensure chart font is updated when Google Font loads
+        if (document.fonts) {
+            document.fonts.load('1em Outfit').then(() => {
+                resultsChart.update();
+            });
+        }
     </script>
 </body>
 
